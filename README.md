@@ -866,3 +866,5 @@ Client compatibility routes intentionally return a legacy shape:
 | `docs/testing.md` | Test setup, suites, and helper patterns. |
 | `docs/user-panel.md` | Customer panel flow documentation. |
 | `docs/wallet-system.md` | Wallet, credit, debit, and refund notes. |
+#   d e v - S E R G I N A - B a c k e n d  
+ 

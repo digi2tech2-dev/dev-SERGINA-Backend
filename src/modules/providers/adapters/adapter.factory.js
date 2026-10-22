@@ -34,6 +34,7 @@ const { RoyalCrownAdapter } = require('./royalCrown.adapter');
 const { TorosfonAdapter } = require('./toros.adapter');
 const { AlkasrVipAdapter } = require('./alkasr.adapter');
 const { IbraAdapter } = require('./ibra.adapter');
+const { BrandOneCardAdapter } = require('./brandOneCard.adapter');
 const { DealerApiAdapter } = require('./dealerApi.service');
 
 // ─── Registry ────────────────────────────────────────────────────────────────
@@ -60,7 +61,12 @@ const registry = new Map([
     ['alkasr vip', AlkasrVipAdapter],  // display name
     ['alkasrvip', AlkasrVipAdapter],  // compact
 
-    // ── brand1-card (Uses Alkasr Adapter) ─────────────────────────────────────
+    // Brand One Card (Technorex-compatible API)
+    ['brand-one-card', BrandOneCardAdapter],
+    ['brand one card', BrandOneCardAdapter],
+    ['brandonecard', BrandOneCardAdapter],
+
+    // Legacy brand1-card registration
     ['brand1-card', AlkasrVipAdapter], // slug
     ['brand1 card', AlkasrVipAdapter], // name
     ['brand1card', AlkasrVipAdapter],  // compact

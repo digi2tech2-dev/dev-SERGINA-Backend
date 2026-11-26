@@ -15,7 +15,7 @@ let client;
 let adapter;
 
 beforeEach(() => {
-    client = { get: jest.fn() };
+    client = { get: jest.fn(), interceptors: { request: { use: jest.fn() } } };
     axios.create.mockReturnValue(client);
     adapter = new BrandOneCardAdapter(provider);
 });
@@ -38,7 +38,7 @@ test('uses the api-token header, legacy token and configured timeout', () => {
 });
 
 test('preserves the existing brand1-card provider registration', () => {
-    client.interceptors = { response: { use: jest.fn() } };
+    client.interceptors.response = { use: jest.fn() };
     expect(getProviderAdapter({ ...provider, slug: 'brand1-card' })).toBeInstanceOf(AlkasrVipAdapter);
 });
 

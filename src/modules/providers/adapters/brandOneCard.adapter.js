@@ -21,7 +21,7 @@ class BrandOneCardAdapter extends BaseProviderAdapter {
         super(provider, options);
         const token = this._resolveToken();
         if (!token) throw new Error('[BrandOneCard] api token (apiToken / apiKey) is required');
-        this._client = axios.create({
+        this._client = require('../../../shared/utils/safeProviderHttp').create({
             baseURL: provider.baseUrl || 'https://api.brand-one-card.com',
             timeout: options.timeoutMs ?? 180_000,
             headers: { 'api-token': token, Accept: 'application/json' },

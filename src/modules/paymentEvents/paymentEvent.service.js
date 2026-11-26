@@ -338,7 +338,7 @@ const applyMatchResult = async (event, matchResult) => {
     try {
         await depositService.approveDeposit(
             matchResult.matchedDepositId,
-            null,
+            SYSTEM_ACTOR_ID,
             {
                 reviewSource: 'VODAFONE_SMS_AUTO',
                 paymentEventId: event._id,

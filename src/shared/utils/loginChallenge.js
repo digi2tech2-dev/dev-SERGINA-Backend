@@ -2,8 +2,19 @@
 const crypto = require('node:crypto');
 const jwt = require('jsonwebtoken');
 const config = require('../../config/config');
+const { AuthenticationError } = require('../errors/AppError');
 
 module.exports = async (user) => {
+    if (!user || user.status !== 'ACTIVE' || user.deletedAt || user.blockedAt) {
+        throw new AuthenticationError('Your account is not active. Contact an administrator.');
+    }
+    // Upgrade legacy accounts before creating the challenge: enabling MFA
+    // invalidates old sessions and clears OTP fields in the save hook.
+    if (!user.isTwoFactorEnabled || user.$isDefault?.('isTwoFactorEnabled')) {
+        user.isTwoFactorEnabled = true;
+        user.markModified?.('isTwoFactorEnabled');
+        await user.save();
+    }
     const otp = crypto.randomInt(0, 1000000).toString().padStart(6, '0');
     user.twoFactorOtp = crypto.createHmac('sha256', config.jwt.secret).update(otp).digest('hex');
     user.twoFactorOtpExpires = new Date(Date.now() + 5 * 60 * 1000);

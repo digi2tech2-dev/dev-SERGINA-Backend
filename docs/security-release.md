@@ -21,10 +21,18 @@ initiating browser tab; older frontends cannot complete the new flow.
 
 ## Compatibility and migration
 
+- Email OTP is mandatory for every password and Google sign-in, including existing
+  accounts. New accounts default to enabled; legacy disabled accounts are upgraded
+  at their next login. Access tokens without an MFA claim are rejected immediately.
+- SMTP delivery must be working before deployment: no authenticated session is
+  returned when sending the login code fails. Codes expire after five minutes and
+  are single-use, with five verification attempts per challenge.
+- The password and Google MFA-disable endpoints now return `TWO_FACTOR_REQUIRED`
+  (403). Account security settings show the mandatory policy without a disable control.
 - Existing access tokens are invalidated by the new session claims. Users must
   sign in again. Access tokens expire after 15 minutes.
-- Changing a password or enabling/disabling MFA invalidates existing sessions;
-  the frontend returns the user to sign-in after these changes.
+- Changing a password invalidates existing sessions; the frontend returns the
+  user to sign-in afterwards. MFA cannot be disabled.
 - Existing reseller keys without `apiTokenLookupHash` must be regenerated through
   the existing key-generation flow. A lookup hash cannot be recovered from a
   stored bcrypt hash. Distribute replacement keys through the normal secure channel.

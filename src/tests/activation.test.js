@@ -148,7 +148,7 @@ describe('Login blocking', () => {
         ).rejects.toMatchObject({ statusCode: 401 });
     });
 
-    it('ACTIVE user can log in and receives a JWT', async () => {
+    it('ACTIVE user receives an OTP challenge before access', async () => {
         await createCustomer({
             groupId: group._id, status: USER_STATUS.ACTIVE,
             email: 'active@test.com', password: 'pass12345'
@@ -159,9 +159,9 @@ describe('Login blocking', () => {
         // The password stored is hashed — the comparePassword method handles this.
         const result = await login({ email: 'active@test.com', password: 'pass12345' });
 
-        expect(result.token).toBeDefined();
-        expect(typeof result.token).toBe('string');
-        expect(result.user.status).toBe(USER_STATUS.ACTIVE);
+        expect(result.requires2FA).toBe(true);
+        expect(typeof result.tempToken).toBe('string');
+        expect(result.token).toBeUndefined();
     });
 
     it('wrong password for ACTIVE user returns generic 401 (not status message)', async () => {
@@ -371,8 +371,9 @@ describe('Full lifecycle flows', () => {
         expect(activeUser.status).toBe(USER_STATUS.ACTIVE);
 
         // Now login should succeed (ACTIVE + verified)
-        const { token } = await login({ email, password });
-        expect(token).toBeDefined();
+        const challenge = await login({ email, password });
+        expect(challenge.requires2FA).toBe(true);
+        expect(challenge.token).toBeUndefined();
     });
 
     it('ACTIVE → reject → login blocked', async () => {
@@ -386,8 +387,9 @@ describe('Full lifecycle flows', () => {
         });
 
         // Login works before rejection
-        const { token: beforeToken } = await login({ email, password: 'ValidPass@1' });
-        expect(beforeToken).toBeDefined();
+        const challenge = await login({ email, password: 'ValidPass@1' });
+        expect(challenge.requires2FA).toBe(true);
+        expect(challenge.token).toBeUndefined();
 
         // Admin rejects
         await userService.rejectUser(customer._id, admin._id);
@@ -416,8 +418,9 @@ describe('Full lifecycle flows', () => {
 
         // Admin re-approves
         await userService.approveUser(user._id, admin._id);
-        const { token } = await login({ email, password: 'ValidPass@1' });
-        expect(token).toBeDefined();
+        const challenge = await login({ email, password: 'ValidPass@1' });
+        expect(challenge.requires2FA).toBe(true);
+        expect(challenge.token).toBeUndefined();
     });
 });
 

@@ -91,6 +91,7 @@ describe('[1] Registration', () => {
         const dbUser = await User.findById(user._id)
             .select('+emailVerificationToken +emailVerificationExpires +verified');
 
+        expect(dbUser.isTwoFactorEnabled).toBe(true);
         expect(dbUser.verified).toBe(false);
         expect(dbUser.status).toBe(USER_STATUS.ACTIVE);
         expect(dbUser.emailVerificationToken).not.toBeNull();
@@ -326,7 +327,7 @@ describe('[4] Login gates', () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe('[5] Login success', () => {
-    it('issues a JWT when verified + ACTIVE + correct password', async () => {
+    it('requires an email OTP when verified + ACTIVE + correct password', async () => {
         const group = await createGroup({ name: 'Success', percentage: 0 });
         const user = await createCustomer({
             groupId: group._id,
@@ -341,10 +342,10 @@ describe('[5] Login success', () => {
         await fresh.save();
 
         const result = await login({ email: user.email, password: raw });
-        expect(result.token).toBeDefined();
-        expect(typeof result.token).toBe('string');
-        expect(result.token.split('.')).toHaveLength(3);   // JWT has 3 parts
-        expect(result.user.password).toBeUndefined();
+        expect(result.requires2FA).toBe(true);
+        expect(result.tempToken).toBeDefined();
+        expect(result.token).toBeUndefined();
+        expect(result.user).toBeUndefined();
     });
 });
 
@@ -365,6 +366,7 @@ describe('[6] Email OTP 2FA', () => {
             groupId: group._id,
             status: USER_STATUS.ACTIVE,
             verified: true,
+            isTwoFactorEnabled: false,
         });
 
         const fresh = await User.findById(user._id);
